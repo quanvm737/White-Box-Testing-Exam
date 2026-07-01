@@ -1,0 +1,143 @@
+================================================================
+  HƯỚNG DẪN SỬ DỤNG – Bài Kiểm Tra Thực Hành Kiểm Thử Hộp Trắng
+  Môn: SWT302  |  Thời gian: 90 phút  |  Điểm tối đa: 10
+================================================================
+
+YÊU CẦU PHẦN MỀM
+─────────────────
+  • Java 17+  (kiểm tra: java -version)
+  • Maven 3.8+ (kiểm tra: mvn -version)
+  • Kết nối Internet lần đầu (để Maven tải thư viện về ~/.m2/repository)
+
+CẤU TRÚC PROJECT
+─────────────────
+  pom.xml                                    ← Maven config (không sửa)
+  src/
+    main/java/com/swtexam/
+      OrderService.java                      ← Code sản phẩm (KHÔNG SỬA)
+    test/java/com/swtexam/
+      OrderServiceTest.java                  ← FILE BÀI LÀM (chỉ điền vào TODO)
+
+================================================================
+  CÁCH CHẠY TỪNG TASK
+================================================================
+
+TASK 1 & 2 – Statement/Branch Coverage
+───────────────────────────────────────
+  mvn test jacoco:report
+
+  Xem kết quả:
+    → Mở trình duyệt: target/site/jacoco/index.html
+    → Tìm cột "Branches" của class OrderService
+    → Mục tiêu Task 2: tất cả nhánh màu xanh (GREEN)
+
+TASK 3 – Mutation Testing
+──────────────────────────
+  mvn test org.pitest:pitest-maven:mutationCoverage
+
+  Xem kết quả:
+    → Mở trình duyệt: target/pit-reports/index.html
+    → Tìm cột "Mutation Score" — mục tiêu >= 75%
+    → KILLED = đã giết được mutant (test đang PASS với code gốc + FAIL với mutant)
+    → SURVIVED = mutant chưa bị giết (cần viết thêm test)
+
+TASK 4 – JaCoCo Coverage Check (>= 87.5%)
+──────────────────────────────────────────
+  mvn verify
+
+  Kết quả:
+    → BUILD SUCCESS  = đạt ngưỡng 87.5% branch coverage  ✓
+    → BUILD FAILURE  = chưa đạt, xem chi tiết trong jacoco report
+
+  Lưu ý: mvn verify tự động chạy test + jacoco:report + kiểm tra threshold.
+  Threshold được cấu hình trong pom.xml: jacoco.branch.min = 0.875
+
+================================================================
+  TÓM TẮT CÁC TASK
+================================================================
+
+  Task 1 (2đ)  – Statement Coverage
+  ────────────────────────────────────
+  File: OrderServiceTest.java → @Nested class Task1_StatementCoverage
+  Việc làm:
+    • Đọc 6 @Test method (SC-01 đến SC-06)
+    • Điền giá trị expected vào assertEquals(???, ...)
+    • Không thêm @Test mới, không sửa đầu vào đã gợi ý
+  Kiểm tra: mvn test jacoco:report → xem Statement Coverage
+
+  Task 2 (3đ)  – Branch Coverage
+  ────────────────────────────────
+  File: OrderServiceTest.java → @Nested class Task2_BranchCoverage
+  Việc làm:
+    • Đọc 9 @Test method (BC-01 đến BC-09)
+    • Điền giá trị đầu vào (subtotal, isMember, voucherCode) và expected
+    • Đảm bảo mỗi nhánh D1–D8 (TRUE + FALSE) đều được phủ
+  Kiểm tra: mvn test jacoco:report → cột Branches = 16/16 (100%)
+
+  Task 3 (2.5đ) – Mutation Testing
+  ──────────────────────────────────
+  File: OrderServiceTest.java → @Nested class Task3_MutationTesting
+  Việc làm:
+    • Đọc Javadoc của 4 mutant M1–M4
+    • Điền assertEquals để "giết" từng mutant
+    • Test phải PASS với OrderService.java gốc
+  Kiểm tra: mvn test org.pitest:pitest-maven:mutationCoverage
+
+  Task 4 (2.5đ) – JaCoCo Improvement
+  ─────────────────────────────────────
+  File: OrderServiceTest.java → @Nested class Task4_JaCoCoAnalysis
+  Việc làm:
+    • 3 test case TC-1, TC-2, TC-3 đã có sẵn (không sửa)
+    • Viết thêm TC-4, TC-5, TC-6 để phủ các nhánh bị bỏ lỡ
+    • Mục tiêu: mvn verify → BUILD SUCCESS (branch >= 87.5%)
+
+  Nhánh cần phủ thêm (missed):
+    D1=TRUE  → subtotal <= 0
+    D4=FALSE → isMember=true, subtotal < 500K (discount 5%)
+    D5=TRUE  → voucher "SALE20" được áp dụng
+    D6=TRUE  → discount > 30% cap (kích hoạt giới hạn)
+
+================================================================
+  BẢNG ĐIỂM
+================================================================
+
+  Task 1 – Statement Coverage (2đ):
+    • 0.5đ/test × 4 test = 2đ (SC-01 đến SC-04 bắt buộc)
+    • SC-05, SC-06 là bonus không tính điểm riêng
+
+  Task 2 – Branch Coverage (3đ):
+    • 50–74% branch coverage = 1đ
+    • 75–99% branch coverage = 2đ
+    • 100% branch coverage   = 3đ
+
+  Task 3 – Mutation Testing (2.5đ):
+    • 0.5đ/mutant × 4 mutants = 2đ nếu test đúng
+    • Thêm 0.5đ nếu Mutation Score >= 75% (mvn pitest)
+
+  Task 4 – JaCoCo Check (2.5đ):
+    • 0.5đ/test case mới đúng × 3 = 1.5đ
+    • 1đ nếu mvn verify → BUILD SUCCESS (>= 87.5%)
+
+================================================================
+  LỢI ÍCH CẦN TẢI (lần đầu chạy ~2-5 phút)
+================================================================
+
+  Maven sẽ tự tải về ~/.m2/repository:
+    • JUnit 5.10.2       (~2 MB)
+    • JaCoCo 0.8.11      (~1 MB)
+    • PiTest 1.15.3      (~5 MB)
+    • pitest-junit5 1.2.1 (~200 KB)
+
+  Chạy online lần đầu: mvn dependency:resolve
+
+================================================================
+  GHI CHÚ QUAN TRỌNG
+================================================================
+
+  1. CHỈ ĐƯỢC SỬA file OrderServiceTest.java tại các chỗ TODO.
+  2. KHÔNG SỬA OrderService.java và pom.xml.
+  3. Dùng assertEquals(expected, actual) — thứ tự: expected trước, actual sau.
+  4. Các số double trong Java: 200_000.0 hoặc 200000.0 đều được.
+  5. Nếu build fail do lỗi compile, kiểm tra import và cú pháp Java.
+
+================================================================
